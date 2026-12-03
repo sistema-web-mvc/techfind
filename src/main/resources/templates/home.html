@@ -12,16 +12,18 @@
 
     <!-- Barra de navegação -->
     <div th:replace="~{fragments/layout :: navbar}"></div>
-     <div th:replace="~{fragments/layout :: mensagens}"></div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
 
 
     <main class="container my-4">
         <h1 class="h3 mb-3">Achados e Perdidos</h1>
 
-        <!-- Busca -->
-        <form class="d-flex mb-4">
-            <input class="form-control me-2" type="search" placeholder="Buscar item...">
-            <button class="btn btn-outline-primary">Buscar</button>
+        <!-- Busca: method="get" faz o texto ir no endereço (/?busca=garrafa) -->
+        <form class="d-flex mb-4" method="get" th:action="@{/}">
+            <input class="form-control me-2" type="search" name="busca" th:value="${busca}"
+                placeholder="Buscar por título, descrição, categoria ou local...">
+            <button class="btn btn-outline-primary" type="submit">Buscar</button>
+            <a class="btn btn-outline-secondary ms-2" th:href="@{/}" th:unless="${#strings.isEmpty(busca)}">Limpar</a>
         </form>
 
         <!-- Cards dos itens -->
@@ -45,7 +47,9 @@
             </div>
         </div>
 
-        <p class="text-muted" th:if="${#lists.isEmpty(itens)}">Nenhum item cadastrado ainda.</p>
+        <p class="text-muted" th:if="${#lists.isEmpty(itens)}"
+            th:text="${#strings.isEmpty(busca)} ? 'Nenhum item cadastrado ainda.' : 'Nenhum item encontrado para essa busca.'">
+            Nenhum item cadastrado ainda.</p>
     </main>
 
     <div th:replace="~{fragments/layout :: rodape}"></div>

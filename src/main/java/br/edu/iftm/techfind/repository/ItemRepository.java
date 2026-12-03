@@ -53,6 +53,18 @@ public class ItemRepository {
         return jdbcTemplate.query(sql, itemRowMapper);
     }
 
+        // Busca o texto digitado no título, na descrição, na categoria ou no local.
+    // O texto do usuário vai nos "?": ele nunca vira parte do SQL (evita SQL Injection)
+    public List<Item> buscar(String termo) {
+        String sql = "SELECT " + COLUNAS + " FROM item"
+                + " WHERE LOWER(titulo) LIKE ? OR LOWER(descricao) LIKE ?"
+                + " OR LOWER(categoria) LIKE ? OR LOWER(localizacao) LIKE ?"
+                + " ORDER BY data_ocorrencia DESC, id DESC";
+        // Os % dizem ao LIKE: "qualquer coisa antes e depois do termo"
+        String padrao = "%" + termo.toLowerCase() + "%";
+        return jdbcTemplate.query(sql, itemRowMapper, padrao, padrao, padrao, padrao);
+    }
+
     // O "?" é preenchido pelo PreparedStatement: o id nunca vira parte do texto do
     // SQL
     public Optional<Item> findById(Long id) {
