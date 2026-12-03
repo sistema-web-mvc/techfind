@@ -3,6 +3,7 @@ package br.edu.iftm.techfind.repository;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -121,8 +122,46 @@ public class ItemRepository {
         return jdbcTemplate.update("DELETE FROM item WHERE id = ?", id);
     }
 
-        // Marca o item como devolvido. Devolve quantas linhas foram alteradas (0 ou 1)
+    // Marca o item como devolvido. Devolve quantas linhas foram alteradas (0 ou 1)
     public int marcarComoDevolvido(Long id) {
         return jdbcTemplate.update("UPDATE item SET devolvido = TRUE WHERE id = ?", id);
+    }
+
+    public List<Item> buscarComFiltro(String busca, String tipo, String ordem) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM item WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+
+        if (busca != null && !busca.isBlank()) {
+            sql.append(" AND (LOWER(titulo) LIKE LOWER(?) OR LOWER(descricao) LIKE LOWER(?))");
+            String termo = "%" + busca.trim() + "%";
+            params.add(termo);
+            params.add(termo);
+        }
+
+        if (tipo != null && !tipo.isBlank()) {
+            sql.append(" AND tipo = ?");
+            params.add(tipo);
+        }
+
+        // Ordenação segura (whitelist para evitar SQL Injection)
+        String orderBy = switch (ordem != null ? ordem : "") {
+            case "titulo" -> " ORDER BY titulo ASC";
+            case "data_asc" -> " ORDER BY data_ocorrencia ASC, id ASC";
+            default -> " ORDER BY data_ocorrencia DESC, id DESC";
+        };
+        sql.append(orderBy);
+
+        return jdbcTemplate.query(sql.toString(), itemRowMapper, params.toArray());
+    }
+
+    public boolean existeDuplicado(Item item) {
+        String sql = "SELECT COUNT(*) FROM item WHERE LOWER(titulo) = LOWER(?) AND tipo = ? AND data_ocorrencia = ? AND (? IS NULL OR id <> ?)";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class,
+                item.getTitulo().trim(),
+                item.getTipo().name(),
+                Date.valueOf(item.getDataOcorrencia()),
+                item.getId(),
+                item.getId());
+        return count != null && count > 0;
     }
 }
