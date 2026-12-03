@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -23,9 +24,11 @@ public class ItemController {
         this.itemService = itemService;
     }
 
+      // E4 · Busca (Felipe Nogueira): /?busca=texto chega aqui pelo @RequestParam
     @GetMapping("/")
-    public String listar(Model model) {
-        model.addAttribute("itens", itemService.listarTodos());
+    public String listar(@RequestParam(name = "busca", required = false) String busca, Model model) {
+        model.addAttribute("itens", itemService.buscar(busca));
+        model.addAttribute("busca", busca); // para o texto continuar na caixa depois de buscar
         return "home";
     }
 

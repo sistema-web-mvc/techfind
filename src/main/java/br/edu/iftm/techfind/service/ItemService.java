@@ -21,6 +21,14 @@ public class ItemService {
         return itemRepository.findAll();
     }
 
+    // Se a busca vier vazia, mostra todos os itens
+    public List<Item> buscar(String termo) {
+        if (termo == null || termo.isBlank()) {
+            return itemRepository.findAll();
+        }
+        return itemRepository.buscar(termo.trim());
+    }
+
     public Optional<Item> buscarPorId(Long id) {
         return itemRepository.findById(id);
     }
@@ -37,7 +45,7 @@ public class ItemService {
         return itemRepository.deleteById(id) > 0;
     }
 
-        public boolean marcarComoDevolvido(Long id) {
+    public boolean marcarComoDevolvido(Long id) {
         return itemRepository.marcarComoDevolvido(id) > 0;
     }
 }
