@@ -87,17 +87,24 @@ public class ItemController {
     // Exclui o item e volta para a lista com uma mensagem de sucesso
     @PostMapping("/itens/{id}/excluir")
     public String excluir(@PathVariable Long id, RedirectAttributes redirect) {
-        itemService.excluir(id);
+        // E4 · Erros (Alfredo): se nenhuma linha foi apagada, o item não existe → página 404
+        if (!itemService.excluir(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado");
+        }
         redirect.addFlashAttribute("mensagem", "Item excluído com sucesso.");
         return "redirect:/"; // POST-Redirect-GET
     }
 
     // ===== E3 · Marcar como devolvido (Luany) =====
-        // Marca como devolvido e volta para o detalhe do mesmo item
+   // Marca como devolvido e volta para o detalhe do mesmo item
     @PostMapping("/itens/{id}/devolver")
     public String devolver(@PathVariable Long id, RedirectAttributes redirect) {
-        itemService.marcarComoDevolvido(id);
+        // E4 · Erros (Alfredo): item inexistente → página 404
+        if (!itemService.marcarComoDevolvido(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado");
+        }
         redirect.addFlashAttribute("mensagem", "Item marcado como devolvido.");
         return "redirect:/itens/" + id; // POST-Redirect-GET
     }
+
 }
