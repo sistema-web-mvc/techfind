@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 import br.edu.iftm.techfind.model.Item;
 import br.edu.iftm.techfind.model.TipoItem;
@@ -50,9 +52,14 @@ public class ItemController {
         return "form-item";
     }
 
-    // Recebe o formulário preenchido e grava no banco
+        // Recebe o formulário preenchido e grava no banco
+    // @Valid manda validar o Item; o BindingResult (logo depois dele) guarda os erros
     @PostMapping("/itens")
-    public String criar(@ModelAttribute("item") Item item, RedirectAttributes redirect) {
+    public String criar(@Valid @ModelAttribute("item") Item item, BindingResult result,
+                        RedirectAttributes redirect) {
+        if (result.hasErrors()) {
+            return "form-item"; // volta para o formulário mostrando as mensagens
+        }
         itemService.cadastrar(item);
         redirect.addFlashAttribute("mensagem", "Item publicado com sucesso.");
         return "redirect:/"; // POST-Redirect-GET
@@ -69,13 +76,16 @@ public class ItemController {
         return "form-item";
     }
 
-    // Recebe o formulário editado e atualiza no banco
+        // Recebe o formulário editado e atualiza no banco
     @PostMapping("/itens/{id}")
-    public String atualizar(@PathVariable Long id, @ModelAttribute("item") Item item,
-            RedirectAttributes redirect) {
+    public String atualizar(@PathVariable Long id, @Valid @ModelAttribute("item") Item item,
+                            BindingResult result, RedirectAttributes redirect) {
         Item atual = itemService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado"));
-        item.setId(id);
+        item.setId(id); // antes do if: sem o id, o formulário com erro viraria "Publicar item"
+        if (result.hasErrors()) {
+            return "form-item";
+        }
         // O formulário não tem o campo "devolvido": mantém o valor que já estava no banco
         item.setDevolvido(atual.isDevolvido());
         itemService.atualizar(item);
