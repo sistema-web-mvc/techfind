@@ -26,7 +26,7 @@ public class ItemController {
         this.itemService = itemService;
     }
 
-      // E4 · Busca (Felipe Nogueira): /?busca=texto chega aqui pelo @RequestParam
+    // E4 · Busca (Felipe Nogueira): /?busca=texto chega aqui pelo @RequestParam
     @GetMapping("/")
     public String listar(@RequestParam(name = "busca", required = false) String busca, Model model) {
         model.addAttribute("itens", itemService.buscar(busca));
@@ -52,23 +52,28 @@ public class ItemController {
         return "form-item";
     }
 
-        // Recebe o formulário preenchido e grava no banco
+    // Recebe o formulário preenchido e grava no banco
     // @Valid manda validar o Item; o BindingResult (logo depois dele) guarda os erros
     @PostMapping("/itens")
     public String criar(@Valid @ModelAttribute("item") Item item, BindingResult result,
-                        RedirectAttributes redirect) {
+            RedirectAttributes redirect) {
         if (result.hasErrors()) {
             return "form-item"; // volta para o formulário mostrando as mensagens
         }
-        itemService.cadastrar(item);
+        try {
+            itemService.cadastrar(item);
+        } catch (IllegalArgumentException e) {
+            // E4 · Regra de negócio (Yamada): mostra o aviso embaixo do título
+            result.rejectValue("titulo", "duplicado", e.getMessage());
+            return "form-item";
+        }
         redirect.addFlashAttribute("mensagem", "Item publicado com sucesso.");
         return "redirect:/"; // POST-Redirect-GET
     }
 
-
     // ===== E3 · Editar item (Yamada) =====
     // Mostra o formulário já preenchido com os dados do item
-        @GetMapping("/itens/{id}/editar")
+    @GetMapping("/itens/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         Item item = itemService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado"));
@@ -76,10 +81,10 @@ public class ItemController {
         return "form-item";
     }
 
-        // Recebe o formulário editado e atualiza no banco
+    // Recebe o formulário editado e atualiza no banco
     @PostMapping("/itens/{id}")
     public String atualizar(@PathVariable Long id, @Valid @ModelAttribute("item") Item item,
-                            BindingResult result, RedirectAttributes redirect) {
+            BindingResult result, RedirectAttributes redirect) {
         Item atual = itemService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item não encontrado"));
         item.setId(id); // antes do if: sem o id, o formulário com erro viraria "Publicar item"
@@ -106,7 +111,7 @@ public class ItemController {
     }
 
     // ===== E3 · Marcar como devolvido (Luany) =====
-   // Marca como devolvido e volta para o detalhe do mesmo item
+    // Marca como devolvido e volta para o detalhe do mesmo item
     @PostMapping("/itens/{id}/devolver")
     public String devolver(@PathVariable Long id, RedirectAttributes redirect) {
         // E4 · Erros (Alfredo): item inexistente → página 404

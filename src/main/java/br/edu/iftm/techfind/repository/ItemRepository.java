@@ -53,7 +53,7 @@ public class ItemRepository {
         return jdbcTemplate.query(sql, itemRowMapper);
     }
 
-        // Busca o texto digitado no título, na descrição, na categoria ou no local.
+    // Busca o texto digitado no título, na descrição, na categoria ou no local.
     // O texto do usuário vai nos "?": ele nunca vira parte do SQL (evita SQL Injection)
     public List<Item> buscar(String termo) {
         String sql = "SELECT " + COLUNAS + " FROM item"
@@ -87,7 +87,7 @@ public class ItemRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, new String[] { "id" });
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
             // name() devolve o texto do enum: "PERDIDO" ou "ENCONTRADO"
             ps.setString(1, item.getTipo().name());
             ps.setString(2, item.getTitulo());
@@ -133,8 +133,21 @@ public class ItemRepository {
         return jdbcTemplate.update("DELETE FROM item WHERE id = ?", id);
     }
 
-        // Marca o item como devolvido. Devolve quantas linhas foram alteradas (0 ou 1)
+    // Marca o item como devolvido. Devolve quantas linhas foram alteradas (0 ou 1)
     public int marcarComoDevolvido(Long id) {
         return jdbcTemplate.update("UPDATE item SET devolvido = TRUE WHERE id = ?", id);
+    }
+
+    // E4 · Regra de negócio (Yamada)
+    public boolean existeIgual(Item item) {
+        String sql = """
+                SELECT COUNT(*) FROM item
+                WHERE LOWER(titulo) = LOWER(?) AND localizacao = ?
+                  AND data_ocorrencia = ? AND LOWER(email_contato) = LOWER(?)
+                """;
+        Integer total = jdbcTemplate.queryForObject(sql, Integer.class,
+                item.getTitulo().trim(), item.getLocalizacao(),
+                item.getDataOcorrencia(), item.getEmailContato().trim());
+        return total != null && total > 0;
     }
 }
