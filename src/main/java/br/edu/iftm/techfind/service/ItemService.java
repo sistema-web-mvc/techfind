@@ -21,11 +21,24 @@ public class ItemService {
         return itemRepository.findAll();
     }
 
+    // Se a busca vier vazia, mostra todos os itens
+    public List<Item> buscar(String termo) {
+        if (termo == null || termo.isBlank()) {
+            return itemRepository.findAll();
+        }
+        return itemRepository.buscar(termo.trim());
+    }
+
     public Optional<Item> buscarPorId(Long id) {
         return itemRepository.findById(id);
     }
 
     public Long cadastrar(Item item) {
+        // Regra de negócio: não deixa publicar o mesmo item duas vezes
+        if (itemRepository.existeIgual(item)) {
+            throw new IllegalArgumentException(
+                    "Este item já foi publicado com o mesmo título, local, data e e-mail.");
+        }
         return itemRepository.insert(item);
     }
 
@@ -37,7 +50,7 @@ public class ItemService {
         return itemRepository.deleteById(id) > 0;
     }
 
-        public boolean marcarComoDevolvido(Long id) {
+    public boolean marcarComoDevolvido(Long id) {
         return itemRepository.marcarComoDevolvido(id) > 0;
     }
 }
