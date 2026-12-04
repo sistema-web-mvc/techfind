@@ -34,6 +34,11 @@ public class ItemService {
     }
 
     public Long cadastrar(Item item) {
+        // Regra de negócio: não deixa publicar o mesmo item duas vezes
+        if (itemRepository.existeIgual(item)) {
+            throw new IllegalArgumentException(
+                    "Este item já foi publicado com o mesmo título, local, data e e-mail.");
+        }
         return itemRepository.insert(item);
     }
 
