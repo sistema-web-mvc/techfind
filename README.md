@@ -103,7 +103,7 @@ Exemplo no PowerShell: `$env:PORT="9090"; $env:H2_CONSOLE="false"; java -jar tar
 | **Detalhe** | **Validação** |
 | ![Detalhe](docs/img/03-detalhe.png) | ![Validação](docs/img/04-validacao.png) |
 | **Item duplicado** | **Mensagem de sucesso** |
-| ![Duplicado](docs/img/05-duplicado.png) | ![Mensagem](docs/img/06-mensagem-flash.png) |
+| ![Duplicado](docs/img/05-duplicacao.png) | ![Mensagem](docs/img/06-mensagem-flash.png) |
 | **Página 404** | |
 | ![404](docs/img/07-erro-404.png) | |
 
